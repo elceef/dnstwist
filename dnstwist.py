@@ -145,12 +145,16 @@ for env, typ, val in [
 	('REQUEST_RETRIES_DNS', int, 2),
 	('REQUEST_TIMEOUT_HTTP', float, 5),
 	('REQUEST_TIMEOUT_SMTP', float, 5),
-	('WEBDRIVER_PAGELOAD_TIMEOUT', float, 12.0)
+	('WEBDRIVER_PAGELOAD_TIMEOUT', float, 12.0),
+	('WEBDRIVER_PAGELOAD_STRATEGY', str, 'normal')
 	]:
 	try:
 		globals()[env] = typ(os.environ.get(env, val))
 	except ValueError:
 		globals()[env] = val
+
+if WEBDRIVER_PAGELOAD_STRATEGY not in ('normal', 'eager', 'none'):
+	WEBDRIVER_PAGELOAD_STRATEGY = 'normal'
 
 if sys.platform != 'win32' and sys.stdout.isatty():
 	FG_RND = '\x1b[3{}m'.format(int(time.time())%8+1)
@@ -426,6 +430,7 @@ class pHash():
 
 class HeadlessBrowser():
 	WEBDRIVER_TIMEOUT = WEBDRIVER_PAGELOAD_TIMEOUT
+	WEBDRIVER_STRATEGY = WEBDRIVER_PAGELOAD_STRATEGY
 	WEBDRIVER_ARGUMENTS = (
 		'--disable-dev-shm-usage',
 		'--ignore-certificate-errors',
@@ -467,6 +472,7 @@ class HeadlessBrowser():
 
 	def __init__(self, useragent=None):
 		chrome_options = webdriver.ChromeOptions()
+		chrome_options.page_load_strategy = self.WEBDRIVER_STRATEGY
 		for opt in self.WEBDRIVER_ARGUMENTS:
 			chrome_options.add_argument(opt)
 		proxies = urllib.request.getproxies()

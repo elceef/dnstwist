@@ -242,6 +242,12 @@ $ dnstwist --phash --screenshots /tmp/domain domain.name
 Note: Due to the multi-threaded use of a fully functional web browser,
 an appropriate amount of free resources (mainly memory) should be provided.
 
+The page load timeout (12 seconds by default) can be changed with the
+`$WEBDRIVER_PAGELOAD_TIMEOUT` environment variable. If pages never finish
+loading because of unresponsive third-party resources, setting
+`$WEBDRIVER_PAGELOAD_STRATEGY` to `eager` makes the browser stop waiting as soon
+as the DOM is ready (accepted values: `normal` (default), `eager`, `none`).
+
 **Proxy support**
 
 For all HTTP connections, proxies are automatically used when the presence of
